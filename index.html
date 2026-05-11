@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Disney 13/05">
+<meta name="theme-color" content="#0a0a0b">
+<title>🏰 Disney — 13 mai 2026 · V22</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect fill='%230a0a0b' width='100' height='100' rx='20'/><text y='68' x='50' text-anchor='middle' font-size='55'>🏰</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{font-family:-apple-system,BlinkMacSystemFont,'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);overflow-x:hidden;background:#0a0a0b;color:#fafafa;transition:background .3s,color .3s;letter-spacing:-0.01em}
+body.light{background:#fafafa;color:#18181b}
+button{font-family:inherit;-webkit-appearance:none;appearance:none}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.9/babel.min.js"></script>
+<script type="text/babel">
+const{useState,useEffect,useMemo,useCallback,useRef,forwardRef}=React;
+const SK="disney-v22";
+const sav=d=>{try{localStorage.setItem(SK,JSON.stringify(d))}catch(e){}};
+const lod=()=>{try{const r=localStorage.getItem(SK);return r?JSON.parse(r):null}catch{return null}};
+const clr=()=>{try{localStorage.removeItem(SK)}catch(e){}};
+const fmt=d=>{if(!d)return"";const x=new Date(d);return x.getHours()+"h"+String(x.getMinutes()).padStart(2,"0")};
+const toM=iso=>{const d=new Date(iso);return d.getHours()*60+d.getMinutes()};
+const DS=510,DE=1130;
+
+const QT_MAP={frozen:"Frozen Ever After",rata:"Ratatouille",cars:"Cars Road Trip",spidey:"Spider-Man",peterpan:"Peter Pan",sw:"small world",pirates:"Pirates",autopia:"Autopia",buzz:"Buzz Lightyear",nautilus:"Nautilus"};
+const PRED={frozen:10,rata:30,cars:15,spidey:35,peterpan:45,sw:10,pirates:15,autopia:25,buzz:30,nautilus:5};
+const CF_PAIRS={frozen:"arendelle",rata:"cars",spidey:"meet_sp",peterpan:"sw",buzz:"nautilus"};
+const CF_LBL={frozen:"🏔️ Balade Arendelle",rata:"🚗 Cars Road Trip",spidey:"🦸 Meet Spider-Man",peterpan:"🌍 Small World",buzz:"🐙 Nautilus"};
+
+const ST=[
+{id:"frozen",ic:"❄️",t:"Frozen Ever After",est:15,tm:"8h42",c:"attr",z:"DAW",s:1,cf:1},
+{id:"arendelle",ic:"🏔️",t:"Balade Arendelle",est:20,tm:"9h00",c:"walk",z:"DAW"},
+{id:"rata",ic:"🐀",t:"Ratatouille",est:30,tm:"9h20",c:"attr",z:"DAW",s:1,cf:1},
+{id:"cars",ic:"🚗",t:"Cars Road Trip",est:25,tm:"9h25",c:"attr",z:"DAW"},
+{id:"w1",ic:"🚶",t:"Marche → Avengers",est:10,tm:"10h05",c:"transit",z:"DAW"},
+{id:"spidey",ic:"🕷️",t:"Spider-Man W.E.B.",est:30,tm:"10h15",c:"attr",z:"DAW",cf:1},
+{id:"meet_sp",ic:"🦸",t:"Meet Spider-Man",est:15,tm:"10h20",c:"meet",z:"DAW"},
+{id:"w2",ic:"🚶",t:"Sortie DAW → DLP",est:15,tm:"10h45",c:"transit"},
+{id:"stroller",ic:"👶",t:"Poussette Town Square (30€)",est:5,tm:"11h00",c:"logistique",z:"DLP"},
+{id:"mo_casey",ic:"📱",t:"Mobile Order Casey's Corner",est:3,tm:"11h05",c:"logistique",z:"DLP"},
+{id:"placement",ic:"📍",t:"Placement Parade Main St",est:22,tm:"11h08",c:"logistique",z:"DLP"},
+{id:"parade",ic:"🎉",t:"Stars on Parade",est:30,tm:"11h30",c:"show",z:"DLP",s:1},
+{id:"lunch",ic:"🌭",t:"Récup Casey's Corner (MO)",est:30,tm:"12h00",c:"repas",z:"DLP"},
+{id:"chateau",ic:"🏰",t:"Château + Dragon",est:15,tm:"12h30",c:"walk",z:"DLP"},
+{id:"peterpan",ic:"✨",t:"Peter Pan's Flight",est:25,tm:"12h45",c:"attr",z:"DLP",s:1,cf:1},
+{id:"sw",ic:"🌍",t:"Small World",est:17,tm:"12h50",c:"attr",z:"DLP"},
+{id:"pirates",ic:"🏴‍☠️",t:"Pirates",est:25,tm:"13h10",c:"attr",z:"DLP",s:1},
+{id:"w3",ic:"🚶",t:"Marche → Discoveryland",est:10,tm:"13h40",c:"transit",z:"DLP"},
+{id:"autopia",ic:"🚗",t:"Autopia (Eugène conduit)",est:35,tm:"13h50",c:"attr",z:"DLP",s:1},
+{id:"mo_hyper",ic:"📱",t:"Mobile Order Café Hyperion",est:3,tm:"14h22",c:"logistique",z:"DLP"},
+{id:"philhar",ic:"🎵",t:"Mickey PhilharMagique 14h30",est:15,tm:"14h25",c:"show",z:"DLP",s:1},
+{id:"gouter",ic:"🍪",t:"Récup Café Hyperion (MO)",est:15,tm:"14h45",c:"repas",z:"DLP"},
+{id:"buzz",ic:"🔫",t:"Buzz Lightyear",est:25,tm:"15h00",c:"attr",z:"DLP",cf:1},
+{id:"nautilus",ic:"🐙",t:"Nautilus",est:10,tm:"15h05",c:"attr",z:"DLP"},
+{id:"w4",ic:"🚶",t:"Marche → Château",est:5,tm:"15h25",c:"transit",z:"DLP"},
+{id:"splash",ic:"🎉",t:"Splashes of Colour 15h30",est:35,tm:"15h30",c:"show",z:"DLP",s:1},
+{id:"magic_shot",ic:"📸",t:"Magic Shot anniv. Mylène",est:15,tm:"16h05",c:"meet",z:"DLP",optional:1},
+{id:"photo",ic:"📸",t:"Photo château + Souvenir",est:15,tm:"16h20",c:"walk",z:"DLP"},
+{id:"droids",ic:"🤖",t:"Mission Droïdes BDX 16h15",est:15,tm:"16h35",c:"show",z:"DLP",optional:1},
+{id:"meetmk",ic:"🐭",t:"Meet Mickey (si dispo)",est:25,tm:"16h50",c:"meet",z:"DLP",optional:1},
+{id:"kway",ic:"🧥",t:"Enfiler K-way (vent)",est:5,tm:"17h00",c:"logistique",z:"DLP"},
+{id:"stroller_back",ic:"👶",t:"Rendre poussette",est:10,tm:"17h20",c:"logistique",z:"DLP"},
+{id:"sortie",ic:"🚶",t:"Sortie DLP",est:15,tm:"17h30",c:"transit",z:"DLP"},
+{id:"quai",ic:"🚄",t:"Quai TGV 18h50",est:30,tm:"18h05",c:"logistique"}];
+
+const CC={attr:"#3b82f6",show:"#a855f7",walk:"#06b6d4",repas:"#f97316",transit:"#64748b",logistique:"#dc2626",meet:"#ec4899"};
+
+function App(){
+const[tr,sT]=useState({});
+const[now,sN]=useState(new Date().toISOString());
+const[ok,sO]=useState(false);
+const[col,sC]=useState(true);
+const[li,sL]=useState(false);
+const[lv,sLv]=useState({});
+const[lvUp,sLvUp]=useState(null);
+const aR=useRef(null);
+
+useEffect(()=>{const s=lod();if(s){sT(s.t||{});sL(!!s.l)}sO(true)},[]);
+useEffect(()=>{if(ok)sav({t:tr,l:li})},[tr,ok,li]);
+useEffect(()=>{const id=setInterval(()=>sN(new Date().toISOString()),15000);return()=>clearInterval(id)},[]);
+useEffect(()=>{document.body.className=li?"light":""},[li]);
+
+const fL=useCallback(async()=>{
+try{
+const[a,b]=await Promise.all([
+fetch("https://queue-times.com/parks/4/queue_times.json").then(r=>r.json()),
+fetch("https://queue-times.com/parks/28/queue_times.json").then(r=>r.json())]);
+const all=[];
+if(a.lands)a.lands.forEach(l=>l.rides&&all.push(...l.rides));
+if(b.lands)b.lands.forEach(l=>l.rides&&all.push(...l.rides));
+if(a.rides)all.push(...a.rides);
+if(b.rides)all.push(...b.rides);
+const m={};
+Object.entries(QT_MAP).forEach(([k,n])=>{
+const r=all.find(x=>x.name&&x.name.toLowerCase().includes(n.toLowerCase()));
+if(r)m[k]={w:r.wait_time,o:r.is_open}});
+sLv(m);sLvUp(new Date().toISOString());
+}catch(e){}},[]);
+useEffect(()=>{fL();const id=setInterval(fL,300000);return()=>clearInterval(id)},[fL]);
+
+const upd=useCallback((id,d)=>sT(t=>({...t,[id]:{...(t[id]||{}),...d}})),[]);
+const reset=()=>{if(confirm("Remettre tout à zéro ?")){sT({});clr()}};
+
+const{steps,sc,dl,dn,pg,nx,ee}=useMemo(()=>{
+let cur=null,td=0,d=0,n=-1;const r=[];
+const activeCF={};
+Object.entries(tr).forEach(([id,x])=>{if(x.useCF&&x.arrived&&!x.done)activeCF[CF_PAIRS[id]]=id});
+ST.forEach((s,i)=>{
+const x=tr[s.id]||{};let et=s.tm;if(cur)et=fmt(cur);
+const isCallbackOf=activeCF[s.id];const isParallel=x.parallel;
+if(x.done){d++;if(!isParallel)cur=new Date(x.done);
+if(x.arrived)td+=(new Date(x.done)-new Date(x.arrived))/60000-s.est;
+r.push({...s,et,rt:fmt(x.arrived||x.done),dn:true,ac:false,x,isParallel})}
+else if(x.skipped){r.push({...s,et,dn:false,ac:false,x,skipped:true})}
+else{const a=n===-1&&s.c!=="transit"&&s.c!=="logistique";if(a)n=i;
+r.push({...s,et,dn:false,ac:a,x,isCallbackOf});
+if(cur)cur=new Date(cur.getTime()+s.est*60000)}});
+const p=Math.min(100,Math.max(0,((toM(now)-DS)/(DE-DS))*100));
+let sc="S1";if(td>30)sc="S3";else if(td>10)sc="S2";
+return{steps:r,sc,dl:Math.round(td),dn:d,pg:p,nx:n,ee:cur?fmt(cur):"~17h30"}
+},[tr,now]);
+
+const sCC=sc==="S1"?"#22c55e":sc==="S2"?"#eab308":"#ef4444";
+const sCE=sc==="S1"?"🟢":sc==="S2"?"🟡":"🔴";
+const sCL=sc==="S1"?"Calme":sc==="S2"?"Normal":"Chargé";
+const hL=Object.keys(lv).length>0;
+const completionPct=(dn/ST.length)*100;
+
+const T=useMemo(()=>li?{bg:"#fafafa",bgEl:"#fff",bgSubtle:"#f4f4f5",text:"#18181b",textMuted:"#71717a",textSubtle:"#a1a1aa",border:"#e4e4e7",surface:"rgba(255,255,255,0.85)"}:{bg:"#0a0a0b",bgEl:"#141416",bgSubtle:"#0f0f10",text:"#fafafa",textMuted:"#a1a1aa",textSubtle:"#71717a",border:"#27272a",surface:"rgba(10,10,11,0.85)"},[li]);
+
+useEffect(()=>{if(aR.current)aR.current.scrollIntoView({behavior:"smooth",block:"center"})},[nx]);
+
+if(!ok)return<div style={{background:T.bg,minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center"}}><span style={{fontSize:40}}>🏰</span></div>;
+
+const activeCFParents={};
+Object.entries(tr).forEach(([id,x])=>{if(x.useCF&&x.arrived&&!x.done&&CF_PAIRS[id])activeCFParents[CF_PAIRS[id]]=id});
+
+return(<div style={{background:T.bg,color:T.text,minHeight:"100vh",maxWidth:540,margin:"0 auto",paddingBottom:40}}>
+<div style={{position:"sticky",top:0,zIndex:50,background:T.surface,backdropFilter:"blur(20px) saturate(180%)",WebkitBackdropFilter:"blur(20px) saturate(180%)",borderBottom:`1px solid ${T.border}`,padding:"12px 16px 14px"}}>
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
+<div style={{display:"flex",alignItems:"center",gap:10}}>
+<span style={{fontSize:22}}>🏰</span>
+<div><div style={{fontSize:13,fontWeight:700}}>Disney 13 mai · V22</div>
+<div style={{fontSize:10,color:T.textSubtle,fontVariantNumeric:"tabular-nums"}}>{fmt(now)}{hL&&<span style={{color:"#22c55e",marginLeft:4}}>● live API</span>}</div></div></div>
+<button onClick={()=>sL(!li)} style={{background:T.bgSubtle,border:`1px solid ${T.border}`,borderRadius:10,width:36,height:36,display:"flex",alignItems:"center",justifyContent:"center",cursor:"pointer",fontSize:16}}>{li?"🌙":"☀️"}</button></div>
+
+<div style={{marginBottom:8}}>
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:6}}>
+<span style={{fontSize:11,fontWeight:600,color:T.textMuted}}>Avancement</span>
+<span style={{fontSize:12,fontWeight:700,color:sCC,fontVariantNumeric:"tabular-nums"}}>{dn}<span style={{color:T.textSubtle,fontWeight:500}}>/{ST.length}</span> · {Math.round(completionPct)}%</span></div>
+<div style={{position:"relative",height:8,background:T.bgSubtle,borderRadius:999,overflow:"hidden"}}>
+<div style={{position:"absolute",height:"100%",left:0,width:completionPct+"%",background:`linear-gradient(90deg,${sCC},${sCC}dd)`,borderRadius:999,transition:"width 0.6s cubic-bezier(0.16,1,0.3,1),background 0.3s",boxShadow:`0 0 12px ${sCC}50`}}/></div></div>
+
+<div style={{position:"relative",height:6,background:T.bgSubtle,borderRadius:999,marginBottom:10,overflow:"hidden"}}>
+{steps.filter(s=>s.dn&&s.x.arrived).map(s=>{const a=toM(s.x.arrived),d=toM(s.x.done);
+return<div key={s.id} style={{position:"absolute",height:"100%",borderRadius:999,opacity:s.isParallel?0.4:0.85,left:((a-DS)/(DE-DS))*100+"%",width:Math.max(((d-a)/(DE-DS))*100,0.3)+"%",background:CC[s.c]}}/>})}
+<div style={{position:"absolute",top:-2,width:3,height:10,background:T.text,borderRadius:2,transform:"translateX(-50%)",left:pg+"%",boxShadow:`0 0 6px ${T.text}80`}}/></div>
+
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",fontSize:11,fontVariantNumeric:"tabular-nums"}}>
+<div style={{display:"flex",alignItems:"center",gap:8}}>
+<span style={{fontSize:11,fontWeight:700,color:sCC,background:sCC+"15",padding:"4px 9px",borderRadius:999,display:"inline-flex",alignItems:"center",gap:4}}><span style={{width:6,height:6,borderRadius:"50%",background:sCC,boxShadow:`0 0 6px ${sCC}`}}/>{sCL}</span>
+{dl!==0&&<span style={{fontWeight:600,color:dl>0?"#ef4444":"#22c55e"}}>{dl>0?"+":""}{dl}m</span>}</div>
+<div style={{display:"flex",alignItems:"center",gap:12,color:T.textMuted}}>
+<span>Fin <b style={{color:T.text,fontWeight:600}}>{ee}</b></span>
+<span>TGV <b style={{color:"#22c55e",fontWeight:700}}>18h50</b></span></div></div></div>
+
+<div style={{padding:"14px 16px 0"}}>
+<div style={{display:"flex",gap:6,marginBottom:14}}>
+{[{l:"Affluence",d:"58% DLP / 37% DAW",c:"#22c55e"},{l:"Météo",d:"🌦️ 16°C · vent 29km/h",c:"#06b6d4"},{l:"Mobile Order",d:"📱 2 commandes prévues",c:"#f97316"}].map((c,i)=>
+<div key={i} style={{flex:1,background:T.bgEl,borderRadius:10,padding:"8px 10px",border:`1px solid ${T.border}`}}>
+<div style={{display:"flex",alignItems:"center",gap:4,marginBottom:2}}>
+<span style={{width:4,height:4,borderRadius:"50%",background:c.c}}/>
+<span style={{fontSize:9,fontWeight:700,color:c.c,letterSpacing:"0.02em",textTransform:"uppercase"}}>{c.l}</span></div>
+<div style={{fontSize:9,color:T.textMuted}}>{c.d}</div></div>)}</div>
+
+{dn>0&&<div style={{marginBottom:14}}>
+<button onClick={()=>sC(!col)} style={{width:"100%",display:"flex",justifyContent:"space-between",alignItems:"center",padding:"10px 12px",background:T.bgEl,border:`1px solid ${T.border}`,borderRadius:10,color:T.textMuted,fontSize:12,fontWeight:600,cursor:"pointer"}}>
+<span style={{display:"flex",alignItems:"center",gap:6}}>
+<span style={{transform:col?"rotate(0deg)":"rotate(90deg)",transition:"transform 0.2s",display:"inline-block"}}>▸</span>
+{dn} terminée{dn>1?"s":""}</span>
+<span style={{fontSize:10,color:T.textSubtle}}>{col?"voir":"masquer"}</span></button>
+{!col&&<div style={{marginTop:6,paddingLeft:10}}>
+{steps.filter(s=>s.dn&&s.c!=="transit"&&s.c!=="logistique").map(s=>{
+const dur=s.x.arrived?Math.round((new Date(s.x.done)-new Date(s.x.arrived))/60000):null;
+return<div key={s.id} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 0",opacity:0.55,fontSize:11}}>
+<span style={{color:"#22c55e",fontWeight:700}}>✓</span>
+<span style={{color:"#22c55e",width:38,fontVariantNumeric:"tabular-nums",fontWeight:600}}>{s.rt}</span>
+<span style={{fontSize:13}}>{s.ic}</span>
+<span style={{color:T.textMuted,flex:1}}>{s.t}</span>
+{dur!==null&&<span style={{fontSize:10,color:T.textSubtle,fontVariantNumeric:"tabular-nums"}}>{dur}m</span>}
+{s.x.useCF&&<span style={{fontSize:9,color:"#a855f7",fontWeight:700}}>CF</span>}
+{s.isParallel&&<span style={{fontSize:10,color:"#06b6d4"}}>‖</span>}</div>})}</div>}</div>}
+
+{steps.some(s=>!s.dn&&!s.skipped&&s.z==="DAW")&&<Sec l="Disney Adventure World" c="#3b82f6" T={T}/>}
+{steps.filter(s=>!s.dn&&!s.skipped&&s.z==="DAW").map(s=><Row key={s.id} s={s} u={upd} lv={lv[s.id]} pr={PRED[s.id]} li={li} T={T} ref={s.ac?aR:null} activeCFParents={activeCFParents}/>)}
+{steps.filter(s=>!s.dn&&!s.skipped&&!s.z).map(s=><Row key={s.id} s={s} u={upd} li={li} T={T} activeCFParents={activeCFParents}/>)}
+{steps.some(s=>!s.dn&&!s.skipped&&s.z==="DLP")&&<Sec l="Parc Disneyland" c="#a855f7" T={T}/>}
+{steps.filter(s=>!s.dn&&!s.skipped&&s.z==="DLP").map(s=><Row key={s.id} s={s} u={upd} lv={lv[s.id]} pr={PRED[s.id]} li={li} T={T} ref={s.ac?aR:null} activeCFParents={activeCFParents}/>)}
+
+<div style={{margin:"20px 0 0",padding:16,background:T.bgEl,borderRadius:14,border:`1px solid ${T.border}`}}>
+<div style={{fontSize:13,fontWeight:700,marginBottom:8}}>✅ Actions amont</div>
+<Rl c="#22c55e" x="App DLP installée + CB enregistrée + notifications activées" T={T}/>
+<Rl c="#22c55e" x="3 billets parc liés au compte DLP" T={T}/>
+<Rl c="#22c55e" x="Plans offline téléchargés" T={T}/>
+<div style={{fontSize:13,fontWeight:700,margin:"14px 0 8px"}}>🎂 12 mai · soir Santa Fe</div>
+<Rl c="#ec4899" x="Check-in : MagicPass physique + badge anniversaire Mylène" T={T}/>
+<Rl c="#ec4899" x="Carte Facilité (PMR-5RQ-…C37) + certificat ALD original" T={T}/>
+<Rl c="#ec4899" x="Téléphone Mickey : 01 64 74 50 72 (gratuit)" T={T}/>
+<div style={{fontSize:13,fontWeight:700,margin:"14px 0 8px"}}>📱 Mobile Order</div>
+<Rl c="#f97316" x="11h05 : Commander Casey's → récup 12h00" T={T}/>
+<Rl c="#f97316" x="14h22 : Commander Hyperion → récup 14h45" T={T}/>
+<div style={{fontSize:13,fontWeight:700,margin:"14px 0 8px"}}>Verrouillé V22</div>
+<Rl c="#a855f7" x="🚨 Parade 11h30 (matinale, séance unique)" T={T}/>
+<Rl c="#06b6d4" x="🌦️ Bloc Discoveryland inversé pour météo" T={T}/>
+<Rl c="#06b6d4" x="🧥 K-way 17h00 (vent 29 km/h)" T={T}/>
+<Rl c="#22c55e" x="🎒 Sac à dos uniquement" T={T}/>
+<Rl c="#22c55e" x="🚄 TGV 18h50 verrouillé" T={T}/>
+<div style={{fontSize:13,fontWeight:700,margin:"14px 0 8px"}}>API live ● {hL?"connectée":"déconnectée"}</div>
+<Rl c="#22c55e" x="📡 queue-times.com · MAJ 5 min" T={T}/>
+<Rl c={T.textMuted} x="↓ vert mieux · → jaune conforme · ↑ rouge plus long" T={T}/>
+{lvUp&&<Rl c={T.textMuted} x={`Dernier refresh : ${fmt(lvUp)}`} T={T}/>}
+<div style={{fontSize:13,fontWeight:700,margin:"14px 0 8px"}}>Plan B météo</div>
+<Rl c={T.textMuted} x="🌧️ Parade annulée → déjeuner avancé 11h05" T={T}/>
+<Rl c={T.textMuted} x="☔ Averse 14h-15h → repli PhilharMagique" T={T}/>
+<div style={{fontSize:13,fontWeight:700,margin:"14px 0 8px"}}>SOS</div>
+<Rl c={T.textMuted} x="😫 Eugène → Pays des Contes · Nautilus · Sieste" T={T}/>
+<Rl c={T.textMuted} x="😰 Mylène → Nautilus · Discovery Arcade" T={T}/>
+<div style={{fontSize:9,color:T.textSubtle,marginTop:12}}>💾 Sauvegarde automatique</div>
+{dn>0&&<button onClick={reset} style={{width:"100%",padding:12,borderRadius:10,marginTop:12,border:`1px solid ${li?"#fecaca":"#7f1d1d"}`,background:li?"#fef2f2":"#0a0f1a",color:"#ef4444",fontSize:12,fontWeight:700,cursor:"pointer"}}>Réinitialiser</button>}
+</div></div></div>);}
+
+function Sec({l,c,T}){return<div style={{display:"flex",alignItems:"center",gap:8,padding:"16px 0 8px",marginTop:6,borderBottom:`1px solid ${c}25`}}>
+<div style={{width:3,height:14,background:c,borderRadius:2}}/>
+<span style={{fontSize:11,fontWeight:700,color:c,letterSpacing:"0.05em",textTransform:"uppercase"}}>{l}</span></div>}
+
+function Rl({c,x,T}){return<div style={{fontSize:11,color:T.textMuted,marginBottom:5,lineHeight:1.5,paddingLeft:10,borderLeft:`2px solid ${c}30`}}>{x}</div>}
+
+function LB({lv,pr}){if(!lv)return null;
+if(!lv.o)return<span style={{fontSize:9,color:"#ef4444",fontWeight:700,background:"#ef444415",padding:"2px 6px",borderRadius:4,fontVariantNumeric:"tabular-nums"}}>FERMÉ</span>;
+const d=pr?lv.w-pr:0;
+const c=d<=-5?"#22c55e":d<=5?"#eab308":"#ef4444";
+const a=d<=-5?"↓":d<=5?"→":"↑";
+return<span style={{fontSize:10,fontWeight:700,color:c,background:c+"15",padding:"2px 6px",borderRadius:4,display:"inline-flex",alignItems:"center",gap:2,fontVariantNumeric:"tabular-nums"}}><span style={{fontSize:11}}>{a}</span>{lv.w}m</span>}
+
+const Row=forwardRef(function Row({s,u,lv,pr,li,T,activeCFParents},ref){
+const x=s.x||{};const iT=s.c==="transit"||s.c==="logistique";const iD=s.dn,iA=s.ac;
+const iR=!!x.arrived&&!iD;const hC=!!s.cf;const isOpt=!!s.optional;
+const cD=CF_PAIRS[s.id];const cc=CC[s.c]||"#64748b";
+const wS=x.wait??null,cC=x.useCF??null;
+const cR=wS!==null?(wS>=25?"cf":wS>=15?"both":"direct"):null;
+const cM=wS?Math.max(wS-15,5):15;
+const isCallbackOfActive=activeCFParents[s.id];
+const highlightAsCallback=isCallbackOfActive&&!iR;
+
+if(iD)return null;
+
+if(iT)return<div style={{display:"flex",alignItems:"center",gap:8,padding:"6px 0",opacity:0.4,fontSize:11}}>
+<div style={{width:22,textAlign:"center"}}>{x.done?<span style={{color:"#22c55e",fontWeight:700}}>✓</span>:
+<button onClick={()=>{const n=new Date().toISOString();u(s.id,{arrived:n,done:n})}} style={{width:18,height:18,borderRadius:"50%",background:T.bgSubtle,border:`1px solid ${T.border}`,cursor:"pointer",padding:0}}/>}</div>
+<span style={{color:T.textSubtle,width:38,fontVariantNumeric:"tabular-nums",fontWeight:600}}>{s.et}</span>
+<span style={{fontSize:12}}>{s.ic}</span>
+<span style={{color:T.textSubtle}}>{s.t}</span></div>;
+
+const cardBg=highlightAsCallback?(li?"#fdf4ff":"#581c8720"):iR?(li?"#fffbeb":"#1c1300"):iA?T.bgEl:"transparent";
+const cardBorder=highlightAsCallback?"2px solid #a855f7":iR?`1px solid ${li?"#fbbf24":"#92400e"}`:iA?`1px solid ${T.border}`:isOpt?`1px dashed ${T.border}`:"1px solid transparent";
+
+return<div ref={ref} style={{margin:"6px 0",background:cardBg,border:cardBorder,borderRadius:14,padding:iR||highlightAsCallback?14:iA?12:"8px 6px",transition:"all 0.2s cubic-bezier(0.16,1,0.3,1)",opacity:isOpt&&!iR&&!iA?0.65:1}}>
+{highlightAsCallback&&<div style={{display:"flex",alignItems:"center",gap:5,marginBottom:8,fontSize:11,color:"#a855f7",fontWeight:700}}><span>‖</span><span>Pendant CF {ST.find(z=>z.id===isCallbackOfActive)?.t}</span></div>}
+
+<div style={{display:"flex",alignItems:"center",gap:7,flexWrap:"wrap"}}>
+<div style={{width:11,height:11,borderRadius:"50%",flexShrink:0,background:iR?"#eab308":cc,opacity:iR?1:0.6,boxShadow:iR?"0 0 8px #eab30880":"none"}}/>
+<span style={{fontSize:11,fontWeight:600,color:s.rt?"#22c55e":iA||highlightAsCallback?T.text:T.textMuted,fontVariantNumeric:"tabular-nums"}}>{s.rt||s.et}</span>
+{s.rt&&s.et!==s.rt&&<span style={{fontSize:9,color:T.textSubtle,textDecoration:"line-through"}}>{s.et}</span>}
+<span style={{fontSize:16}}>{s.ic}</span>
+<span style={{fontSize:13,fontWeight:600,color:iA||highlightAsCallback?T.text:T.textMuted}}>{s.t}</span>
+{s.s&&<span style={{fontSize:9,fontWeight:700,background:"#22c55e15",color:"#22c55e",padding:"2px 6px",borderRadius:4,letterSpacing:"0.05em"}}>MUST</span>}
+{hC&&<span style={{fontSize:9,fontWeight:700,background:"#a855f715",color:"#a855f7",padding:"2px 6px",borderRadius:4,letterSpacing:"0.05em"}}>CF</span>}
+{isOpt&&<span style={{fontSize:9,fontWeight:700,background:"#06b6d415",color:"#06b6d4",padding:"2px 6px",borderRadius:4,letterSpacing:"0.05em"}}>OPTION</span>}
+<LB lv={lv} pr={pr}/>
+<span style={{marginLeft:"auto",fontSize:9,fontWeight:600,color:s.z==="DAW"?"#3b82f6":"#a855f7",opacity:0.6,letterSpacing:"0.05em"}}>{s.z}</span></div>
+
+{!iR&&!highlightAsCallback&&<div style={{marginTop:10,display:"flex",gap:6}}>
+<button onClick={()=>u(s.id,{arrived:new Date().toISOString()})} style={{flex:isOpt?1:"auto",width:isOpt?"auto":"100%",padding:"12px 16px",borderRadius:10,fontSize:13,fontWeight:700,cursor:"pointer",textAlign:"center",background:iA?(li?"#3b82f6":"#1e3a5f"):T.bgSubtle,color:iA?(li?"#fff":"#60a5fa"):T.textSubtle,border:iA?"none":`1px solid ${T.border}`}}>📍 On y est</button>
+{isOpt&&<button onClick={()=>u(s.id,{skipped:true})} style={{flex:1,padding:"12px 8px",borderRadius:10,fontSize:12,fontWeight:700,cursor:"pointer",textAlign:"center",background:T.bgSubtle,color:T.textMuted,border:`1px solid ${T.border}`}}>⏭ Skip</button>}</div>}
+
+{!iR&&highlightAsCallback&&<div style={{marginTop:10,display:"flex",gap:6}}>
+<button onClick={()=>u(s.id,{arrived:new Date().toISOString()})} style={{flex:1,padding:"10px",borderRadius:10,fontSize:12,fontWeight:700,cursor:"pointer",background:"#a855f7",color:"#fff",border:"none"}}>📍 J'y vais</button>
+<button onClick={()=>{const n=new Date().toISOString();u(s.id,{arrived:n,done:n,parallel:true,parallelOf:isCallbackOfActive})}} style={{flex:1,padding:"10px",borderRadius:10,fontSize:12,fontWeight:700,cursor:"pointer",background:"#22c55e",color:"#fff",border:"none"}}>✓ Fait en parallèle</button></div>}
+
+{iR&&<div style={{marginTop:12}}>
+<div style={{fontSize:12,color:"#eab308",fontWeight:700,marginBottom:8}}>⏳ Attente affichée ?</div>
+<div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:10}}>
+{[0,5,10,15,20,25,30,40,50,60,80].map(w=><button key={w} onClick={()=>u(s.id,{wait:w})} style={{borderRadius:8,padding:"10px 0",cursor:"pointer",minWidth:40,fontSize:13,textAlign:"center",color:wS===w?"#eab308":T.textMuted,background:wS===w?(li?"#fef3c7":"#eab30820"):T.bgSubtle,border:wS===w?"2px solid #eab308":`1px solid ${T.border}`,fontWeight:wS===w?800:500,fontVariantNumeric:"tabular-nums"}}>{w===0?"0":w}</button>)}
+<span style={{fontSize:11,color:T.textSubtle,alignSelf:"center"}}>min</span></div>
+
+{lv&&lv.o&&wS!==null&&<div style={{fontSize:10,color:T.textMuted,marginBottom:8,padding:"6px 10px",background:T.bgSubtle,borderRadius:8,fontVariantNumeric:"tabular-nums"}}>📡 Live : <b style={{color:lv.w<=wS?"#22c55e":"#ef4444"}}>{lv.w}m</b> {lv.w<wS?"↓ mieux":lv.w>wS?"↑ plus long":"→ conforme"}</div>}
+
+{hC&&wS!==null&&<div style={{marginBottom:10}}>
+<div style={{fontSize:11,fontWeight:700,marginBottom:7,color:cR==="cf"?"#a855f7":cR==="direct"?"#22c55e":T.textMuted}}>{cR==="cf"?"⚡ CF recommandée":cR==="direct"?"👍 File directe":"🤔 Au choix"}</div>
+<div style={{display:"flex",gap:6}}>
+<button onClick={()=>u(s.id,{useCF:false})} style={{flex:1,borderRadius:10,padding:"12px 8px",cursor:"pointer",textAlign:"center",border:`2px solid ${cC===false?"#22c55e":T.border}`,background:cC===false?(li?"#dcfce7":"#22c55e12"):T.bgSubtle}}>
+<div style={{fontSize:13,fontWeight:700,color:cC===false?"#22c55e":T.text}}>File directe</div>
+<div style={{fontSize:10,color:T.textSubtle,marginTop:2}}>{wS} min</div></button>
+<button onClick={()=>u(s.id,{useCF:true})} style={{flex:1,borderRadius:10,padding:"12px 8px",cursor:"pointer",textAlign:"center",border:`2px solid ${cC===true?"#a855f7":T.border}`,background:cC===true?(li?"#f3e8ff":"#a855f712"):T.bgSubtle}}>
+<div style={{fontSize:13,fontWeight:700,color:cC===true?"#a855f7":T.text}}>Carte Facilité</div>
+<div style={{fontSize:10,color:T.textSubtle,marginTop:2}}>~{cM}m</div></button></div>
+{cC===true&&cD&&<div style={{marginTop:10,padding:"12px 14px",background:li?"#f5f3ff":"#a855f708",border:`2px solid ${li?"#c4b5fd":"#a855f730"}`,borderRadius:10}}>
+<div style={{fontSize:10,color:"#a855f7",fontWeight:700,letterSpacing:"0.05em"}}>RDV CF · pendant le callback</div>
+<div style={{fontSize:14,fontWeight:800,marginTop:4,color:T.text}}>→ {CF_LBL[s.id]}</div>
+<div style={{fontSize:10,color:T.textSubtle,marginTop:4}}>L'activité ↑ apparaît en violet ci-dessous</div></div>}</div>}
+
+{!hC&&wS!==null&&<div style={{fontSize:11,marginBottom:10,padding:"8px 10px",borderRadius:8,background:wS<15?(li?"#dcfce7":"#22c55e10"):(li?"#fef9c3":"#eab30810"),color:wS<15?"#22c55e":"#eab308",fontWeight:600}}>
+{wS<15?"👍 File courte — go !":"⏳ "+wS+" min — courage !"}
+{s.id==="pirates"&&<span style={{color:"#ef4444",fontWeight:800}}> · Jamais de CF</span>}</div>}
+
+<button onClick={()=>u(s.id,{done:new Date().toISOString()})} style={{width:"100%",padding:"14px",borderRadius:12,border:"none",background:"#22c55e",color:"#fff",fontWeight:800,fontSize:15,cursor:"pointer",marginTop:4,boxShadow:"0 4px 14px rgba(34,197,94,0.35)"}}>✓ Terminé</button></div>}
+</div>});
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
